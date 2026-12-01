@@ -30,6 +30,7 @@
     {% if user.is_authenticated %}
       <span>Hi, {{ user.username }} ({{ user.get_role_display }})</span>
       <a href="{% url 'dashboard:home' %}">Dashboard</a>
+      <a href="{% url 'feedback:list' %}">All Feedback</a>
       {% if user.role == 'STUDENT' %}
         <a href="{% url 'feedback:create' %}">Submit Feedback</a>
         <a href="{% url 'feedback:mine' %}">My Feedback</a>

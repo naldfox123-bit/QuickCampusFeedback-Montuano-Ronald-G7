@@ -4,7 +4,22 @@
 {% block content %}
   <h2>Administrator dashboard</h2>
   <p>Welcome, {{ user.first_name|default:user.username }}.</p>
-  <p><strong>Registered students:</strong> {{ student_count }}</p>
+  <p><strong>Registered students:</strong> {{ student_count }} &middot;
+     <strong>Feedback entries:</strong> {{ feedback_count }} &middot;
+     <a href="{% url 'feedback:list' %}">Review all feedback</a></p>
+  <h3>Feedback by category</h3>
+  <table>
+    {% for label, n in by_category %}<tr><th>{{ label }}</th><td>{{ n }}</td></tr>{% endfor %}
+  </table>
+  <h3>Latest feedback</h3>
+  {% for fb in recent_feedback %}
+    <div class="card">
+      <a href="{% url 'feedback:detail' fb.pk %}">{{ fb.title }}</a>
+      <p class="meta">{{ fb.get_category_display }} &middot; by {{ fb.user.username }} &middot; {{ fb.created_at|date:"M d, Y" }}</p>
+    </div>
+  {% empty %}
+    <p>No feedback has been submitted yet.</p>
+  {% endfor %}
   {% if recent_students %}
     <h3>Recently registered</h3>
     <table>
@@ -14,5 +29,4 @@
       {% endfor %}
     </table>
   {% endif %}
-  <p>Feedback review tools come in the next phase.</p>
 {% endblock %}
