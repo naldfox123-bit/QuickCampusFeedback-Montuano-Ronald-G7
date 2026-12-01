@@ -4,9 +4,16 @@
 {% block content %}
   <h2>Welcome, {{ user.first_name|default:user.username }}!</h2>
   <p>Student dashboard</p>
-  <ul>
-    <li>Submit Feedback: coming in the next phase</li>
-    <li>Browse Feedback: coming in the next phase</li>
-    <li><a href="{% url 'accounts:profile' %}">My Profile</a></li>
-  </ul>
+  <p><a href="{% url 'feedback:create' %}">+ Submit feedback</a> |
+     <a href="{% url 'feedback:mine' %}">My feedback ({{ my_count }})</a> |
+     <a href="{% url 'accounts:profile' %}">My profile</a></p>
+  <h3>Your recent feedback</h3>
+  {% for fb in recent_feedback %}
+    <div class="card">
+      <strong>{{ fb.title }}</strong>
+      <p class="meta">{{ fb.get_category_display }} &middot; {{ fb.created_at|date:"M d, Y" }}</p>
+    </div>
+  {% empty %}
+    <p>You have not submitted any feedback yet.</p>
+  {% endfor %}
 {% endblock %}

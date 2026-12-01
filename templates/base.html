@@ -16,6 +16,11 @@
     .errorlist { color: #a1261a; padding-left: 18px; }
     table { border-collapse: collapse; width: 100%; }
     th, td { border-bottom: 1px solid #ccd6d6; padding: 6px 8px; text-align: left; }
+    .card { border: 1px solid #ccd6d6; border-radius: 6px; padding: 8px 14px; margin-bottom: 12px; }
+    .card h3 { margin: 4px 0; }
+    .meta { color: #667; font-size: 13px; margin: 2px 0 8px; }
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .danger { background: #a1261a; color: #fff; border: 0; padding: 6px 12px; border-radius: 4px; }
     footer { margin-top: 32px; color: #667; font-size: 13px; }
   </style>
 </head>
@@ -25,6 +30,10 @@
     {% if user.is_authenticated %}
       <span>Hi, {{ user.username }} ({{ user.get_role_display }})</span>
       <a href="{% url 'dashboard:home' %}">Dashboard</a>
+      {% if user.role == 'STUDENT' %}
+        <a href="{% url 'feedback:create' %}">Submit Feedback</a>
+        <a href="{% url 'feedback:mine' %}">My Feedback</a>
+      {% endif %}
       <a href="{% url 'accounts:profile' %}">Profile</a>
       <form method="post" action="{% url 'accounts:logout' %}">
         {% csrf_token %}

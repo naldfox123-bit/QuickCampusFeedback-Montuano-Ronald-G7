@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block title %}Delete feedback{% endblock %}
+
+{% block content %}
+  <h2>Delete feedback?</h2>
+  <p>You are about to delete <strong>{{ object.title }}</strong>. This cannot be undone.</p>
+  <form method="post">
+    {% csrf_token %}
+    <button type="submit" class="danger">Yes, delete</button>
+    <a href="{% if user.role == 'ADMIN' %}{% url 'dashboard:home' %}{% else %}{% url 'feedback:mine' %}{% endif %}">Cancel</a>
+  </form>
+{% endblock %}
