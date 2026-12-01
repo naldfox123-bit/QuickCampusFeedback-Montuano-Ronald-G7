@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Quick Campus Feedback{% endblock %}</title>
   <style>
+    
     body { font-family: Arial, sans-serif; max-width: 760px; margin: 0 auto; padding: 16px; color: #1b2a33; }
     nav { display: flex; gap: 12px; align-items: center; padding-bottom: 12px; border-bottom: 2px solid #0f4c5c; margin-bottom: 20px; }
     nav .brand { font-weight: bold; color: #0f4c5c; margin-right: auto; text-decoration: none; }
@@ -22,6 +23,58 @@
     .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
     .danger { background: #a1261a; color: #fff; border: 0; padding: 6px 12px; border-radius: 4px; }
     footer { margin-top: 32px; color: #667; font-size: 13px; }
+      body {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 0 20px;
+  }
+  body > * {
+    max-width: 100% !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+  }
+  header {
+    background: var(--brand) !important;
+    border-radius: 0 0 12px 12px;
+  }
+  header, header a, header span, header strong {
+    color: #fff !important;
+  }
+    html {
+    background-color: #dfe9ee;
+    background-image:
+      linear-gradient(rgba(15,76,92,.55), rgba(244,246,248,.85)),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cg fill='none' stroke='%230f4c5c' stroke-opacity='.18' stroke-width='2'%3E%3Cpath d='M20 90V50l20-12 20 12v40z'/%3E%3Cpath d='M32 90V70h16v20'/%3E%3Ccircle cx='95' cy='25' r='10'/%3E%3Cpath d='M85 25h20M95 15v20'/%3E%3C/g%3E%3C/svg%3E");
+    background-attachment: fixed;
+    min-height: 100%;
+  }
+  html body {
+    background: transparent !important;
+    width: 100% !important;
+    max-width: 960px !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    padding: 0 20px !important;
+    float: none !important;
+    position: static !important;
+  }
+  html body header {
+    background: var(--brand) !important;
+    border-radius: 0 0 12px 12px;
+    padding: 14px 24px !important;
+    margin-bottom: 0;
+    border-bottom: 4px solid var(--accent) !important;
+  }
+  html body header,
+  html body header * {
+    color: #fff !important;
+  }
+  html body header a:hover { background: rgba(255,255,255,.18); }
+  html body header button {
+    background: var(--accent) !important;
+    border: none !important;
+  }
+  html body footer { color: #33424d; }
   </style>
 </head>
 <style>
