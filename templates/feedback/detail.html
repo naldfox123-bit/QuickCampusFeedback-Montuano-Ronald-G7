@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block title %}{{ fb.title }}{% endblock %}
+
+{% block content %}
+  <h2>{{ fb.title }}</h2>
+  <p class="meta">{{ fb.get_category_display }} &middot; {% if user.role == 'ADMIN' or fb.user_id == user.id %}{{ fb.user.username }}{% if fb.user_id == user.id %} (you){% endif %}{% else %}Anonymous student{% endif %} &middot; {{ fb.created_at|date:"M d, Y H:i" }}
+    {% if fb.updated_at|date:"U" != fb.created_at|date:"U" %}(edited {{ fb.updated_at|date:"M d, Y H:i" }}){% endif %}</p>
+  <p>{{ fb.description|linebreaksbr }}</p>
+  {% if fb.user_id == user.id and user.role == 'STUDENT' %}
+    <a href="{% url 'feedback:update' fb.pk %}">Edit</a> |
+  {% endif %}
+  {% if fb.user_id == user.id or user.role == 'ADMIN' %}
+    <a href="{% url 'feedback:delete' fb.pk %}">Delete</a> |
+  {% endif %}
+  <a href="{% url 'feedback:list' %}">Back to all feedback</a>
+{% endblock %}
