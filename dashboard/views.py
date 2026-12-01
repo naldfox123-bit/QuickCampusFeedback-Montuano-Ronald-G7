@@ -3,6 +3,7 @@ from django.shortcuts import redirect, render
 
 from accounts.decorators import role_required
 from accounts.models import CustomUser
+from feedback.models import Feedback
 
 
 @login_required
@@ -15,7 +16,11 @@ def home_view(request):
 
 @role_required(CustomUser.Role.STUDENT)
 def student_home_view(request):
-    return render(request, 'dashboard/home.html')
+    mine = Feedback.objects.filter(user=request.user)
+    return render(request, 'dashboard/home.html', {
+        'my_count': mine.count(),
+        'recent_feedback': mine[:5],
+    })
 
 
 @role_required(CustomUser.Role.ADMIN)
