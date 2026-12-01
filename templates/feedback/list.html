@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block title %}All feedback{% endblock %}
+
+{% block content %}
+  <h2>Campus feedback</h2>
+  <form method="get" class="filters">
+    <input type="text" name="q" value="{{ q }}" placeholder="Search title or description">
+    <select name="category">
+      <option value="">All categories</option>
+      {% for value, label in categories %}
+        <option value="{{ value }}" {% if value == category %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    <select name="sort">
+      <option value="newest" {% if sort != 'oldest' %}selected{% endif %}>Newest first</option>
+      <option value="oldest" {% if sort == 'oldest' %}selected{% endif %}>Oldest first</option>
+    </select>
+    <button type="submit">Apply</button>
+    <a href="{% url 'feedback:list' %}">Reset</a>
+  </form>
+  <p class="meta">{{ page_obj.paginator.count }} result{{ page_obj.paginator.count|pluralize }}</p>
+  {% for fb in feedback_list %}
+    <div class="card">
+      <h3><a href="{% url 'feedback:detail' fb.pk %}">{{ fb.title }}</a></h3>
+      <p class="meta">{{ fb.get_category_display }} &middot; {% if user.role == 'ADMIN' or fb.user_id == user.id %}{{ fb.user.username }}{% if fb.user_id == user.id %} (you){% endif %}{% else %}Anonymous student{% endif %} &middot; {{ fb.created_at|date:"M d, Y" }}</p>
+      <p>{{ fb.description|truncatechars:200 }}</p>
+    </div>
+  {% empty %}
+    <p>No feedback found.</p>
+  {% endfor %}
+  {% if is_paginated %}
+    <p>
+      {% if page_obj.has_previous %}<a href="?{{ querystring }}&page={{ page_obj.previous_page_number }}">Previous</a>{% endif %}
+      Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+      {% if page_obj.has_next %}<a href="?{{ querystring }}&page={{ page_obj.next_page_number }}">Next</a>{% endif %}
+    </p>
+  {% endif %}
+{% endblock %}

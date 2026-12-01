@@ -1,6 +1,9 @@
 from django.contrib import messages
+from django.contrib.auth.mixins import LoginRequiredMixin
+from django.db.models import Q
 from django.urls import reverse_lazy
-from django.views.generic import CreateView, DeleteView, ListView, UpdateView
+from django.views.generic import (CreateView, DeleteView, DetailView, ListView,
+                                  UpdateView)
 
 from accounts.models import CustomUser
 
@@ -10,6 +13,45 @@ from .models import Feedback
 
 STUDENT = CustomUser.Role.STUDENT
 ADMIN = CustomUser.Role.ADMIN
+
+
+class FeedbackListView(LoginRequiredMixin, ListView):
+    """Read: every logged-in user can browse all feedback, with search, filter and sort."""
+    model = Feedback
+    template_name = 'feedback/list.html'
+    context_object_name = 'feedback_list'
+    paginate_by = 10
+
+    def get_queryset(self):
+        qs = Feedback.objects.select_related('user')
+        q = self.request.GET.get('q', '').strip()
+        category = self.request.GET.get('category', '')
+        if q:
+            qs = qs.filter(Q(title__icontains=q) | Q(description__icontains=q))
+        if category in Feedback.Category.values:
+            qs = qs.filter(category=category)
+        if self.request.GET.get('sort') == 'oldest':
+            return qs.order_by('created_at')
+        return qs.order_by('-created_at')
+
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        params = self.request.GET.copy()
+        params.pop('page', None)
+        ctx.update({
+            'q': self.request.GET.get('q', '').strip(),
+            'category': self.request.GET.get('category', ''),
+            'sort': self.request.GET.get('sort', 'newest'),
+            'categories': Feedback.Category.choices,
+            'querystring': params.urlencode(),
+        })
+        return ctx
+
+
+class FeedbackDetailView(LoginRequiredMixin, DetailView):
+    model = Feedback
+    template_name = 'feedback/detail.html'
+    context_object_name = 'fb'
 
 
 class MyFeedbackListView(RoleRequiredMixin, ListView):
@@ -73,7 +115,7 @@ class FeedbackDeleteView(RoleRequiredMixin, DeleteView):
 
     def get_success_url(self):
         if self.request.user.role == ADMIN:
-            return reverse_lazy('dashboard:home')
+            return reverse_lazy('feedback:list')
         return reverse_lazy('feedback:mine')
 
     def form_valid(self, form):

@@ -7,6 +7,6 @@
   <form method="post">
     {% csrf_token %}
     <button type="submit" class="danger">Yes, delete</button>
-    <a href="{% if user.role == 'ADMIN' %}{% url 'dashboard:home' %}{% else %}{% url 'feedback:mine' %}{% endif %}">Cancel</a>
+    <a href="{% if user.role == 'ADMIN' %}{% url 'feedback:list' %}{% else %}{% url 'feedback:mine' %}{% endif %}">Cancel</a>
   </form>
 {% endblock %}

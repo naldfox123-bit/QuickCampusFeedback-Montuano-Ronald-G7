@@ -6,7 +6,7 @@
   <p><a href="{% url 'feedback:create' %}">+ Submit new feedback</a></p>
   {% for fb in feedback_list %}
     <div class="card">
-      <h3>{{ fb.title }}</h3>
+      <h3><a href="{% url 'feedback:detail' fb.pk %}">{{ fb.title }}</a></h3>
       <p class="meta">{{ fb.get_category_display }} &middot; {{ fb.created_at|date:"M d, Y H:i" }}</p>
       <p>{{ fb.description|truncatechars:200 }}</p>
       <a href="{% url 'feedback:update' fb.pk %}">Edit</a> |
