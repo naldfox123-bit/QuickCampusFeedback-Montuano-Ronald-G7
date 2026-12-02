@@ -1,5 +1,6 @@
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.db import IntegrityError, transaction
 from django.db.models import Q
 from django.urls import reverse_lazy
 from django.views.generic import (CreateView, DeleteView, DetailView, ListView,
@@ -7,7 +8,7 @@ from django.views.generic import (CreateView, DeleteView, DetailView, ListView,
 
 from accounts.models import CustomUser
 
-from .forms import FeedbackForm
+from .forms import DAILY_LIMIT, LIMIT_MESSAGE, FeedbackForm, recent_submissions
 from .mixins import RoleRequiredMixin
 from .models import Feedback
 
@@ -49,7 +50,9 @@ class FeedbackListView(LoginRequiredMixin, ListView):
 
 
 class FeedbackDetailView(LoginRequiredMixin, DetailView):
-    model = Feedback
+    """Any logged-in user may read an entry (authors are shown as 'Anonymous student' to
+    other students); only the owner can edit it and only the owner or an admin can delete it."""
+    queryset = Feedback.objects.select_related('user')
     template_name = 'feedback/detail.html'
     context_object_name = 'fb'
 
@@ -62,10 +65,11 @@ class MyFeedbackListView(RoleRequiredMixin, ListView):
     paginate_by = 10
 
     def get_queryset(self):
-        return Feedback.objects.filter(user=self.request.user)
+        return Feedback.objects.filter(user=self.request.user).order_by('-created_at')
 
 
 class FeedbackFormMixin:
+    http_method_names = ['get', 'post', 'head', 'options']  # changes are POST-only
     form_class = FeedbackForm
     template_name = 'feedback/form.html'
     success_url = reverse_lazy('feedback:mine')
@@ -79,6 +83,16 @@ class FeedbackFormMixin:
         messages.error(self.request, 'Please fix the errors below.')
         return super().form_invalid(form)
 
+    def save_safely(self, form):
+        """Save inside a savepoint; a database-level duplicate (two requests at once) becomes a
+        normal form error instead of a crash. Returns the redirect, or None if it failed."""
+        try:
+            with transaction.atomic():
+                return super().form_valid(form)
+        except IntegrityError:
+            form.add_error('title', 'You already submitted feedback with this title.')
+            return None
+
 
 class FeedbackCreateView(RoleRequiredMixin, FeedbackFormMixin, CreateView):
     """Create: students submit feedback; it is linked to the logged-in user."""
@@ -86,9 +100,20 @@ class FeedbackCreateView(RoleRequiredMixin, FeedbackFormMixin, CreateView):
     model = Feedback
 
     def form_valid(self, form):
-        form.instance.user = self.request.user
+        user = self.request.user
+        form.instance.user = user
+        with transaction.atomic():
+            # Lock the user's row so two simultaneous requests cannot both pass the
+            # "5 per 24 hours" check (check + insert happen as one atomic step).
+            CustomUser.objects.select_for_update().get(pk=user.pk)
+            if recent_submissions(user) >= DAILY_LIMIT:
+                form.add_error(None, LIMIT_MESSAGE)
+                return self.form_invalid(form)
+            response = self.save_safely(form)
+        if response is None:
+            return self.form_invalid(form)
         messages.success(self.request, 'Thank you! Your feedback was submitted.')
-        return super().form_valid(form)
+        return response
 
 
 class FeedbackUpdateView(RoleRequiredMixin, FeedbackFormMixin, UpdateView):
@@ -99,14 +124,19 @@ class FeedbackUpdateView(RoleRequiredMixin, FeedbackFormMixin, UpdateView):
         return Feedback.objects.filter(user=self.request.user)
 
     def form_valid(self, form):
+        response = self.save_safely(form)
+        if response is None:
+            return self.form_invalid(form)
         messages.success(self.request, 'Your feedback was updated.')
-        return super().form_valid(form)
+        return response
 
 
 class FeedbackDeleteView(RoleRequiredMixin, DeleteView):
     """Delete: owners delete their own feedback; administrators can delete any (moderation)."""
     allowed_roles = (STUDENT, ADMIN)
     template_name = 'feedback/confirm_delete.html'
+    # GET only shows the confirmation page; the delete itself needs a POST (never GET/DELETE).
+    http_method_names = ['get', 'post', 'head', 'options']
 
     def get_queryset(self):
         if self.request.user.role == ADMIN:
