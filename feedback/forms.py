@@ -8,6 +8,15 @@ from .models import Feedback
 DAILY_LIMIT = 5  # business rule: at most 5 new feedback entries per student per 24 hours
 
 
+def recent_submissions(user):
+    """How many entries this user created in the last 24 hours."""
+    since = timezone.now() - timedelta(hours=24)
+    return Feedback.objects.filter(user=user, created_at__gte=since).count()
+
+
+LIMIT_MESSAGE = f"You can submit at most {DAILY_LIMIT} feedback entries every 24 hours."
+
+
 class FeedbackForm(forms.ModelForm):
     class Meta:
         model = Feedback
@@ -38,9 +47,6 @@ class FeedbackForm(forms.ModelForm):
     def clean(self):
         cleaned = super().clean()
         if not self.instance.pk and self.user is not None:
-            since = timezone.now() - timedelta(hours=24)
-            recent = Feedback.objects.filter(user=self.user, created_at__gte=since).count()
-            if recent >= DAILY_LIMIT:
-                raise forms.ValidationError(
-                    f"You can submit at most {DAILY_LIMIT} feedback entries every 24 hours.")
+            if recent_submissions(self.user) >= DAILY_LIMIT:
+                raise forms.ValidationError(LIMIT_MESSAGE)
         return cleaned
