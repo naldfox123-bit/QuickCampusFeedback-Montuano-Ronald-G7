@@ -27,7 +27,28 @@ python manage.py migrate
 python manage.py createsuperuser  # this account becomes the Administrator
 python manage.py runserver
 ```
-Run the tests with `python manage.py test`.
+Set `DEBUG=True` in `.env` only for local development; it defaults to `False` (custom 404/500 pages are shown when it is off, and the Django admin site loses its CSS unless you use `runserver --insecure`).
+
+## Running the tests
+```bash
+python manage.py test                  # all tests (accounts, feedback core feature, hardening)
+python manage.py test feedback         # only the core feature
+python manage.py test feedback.tests_hardening   # only the PD3 hardening tests
+```
+Django creates a temporary `test_<dbname>` database on the server in `.env` and removes it afterwards, so your real data is never touched. If your database user is not allowed to create databases, run the tests on a throwaway in-memory SQLite database instead:
+```bash
+set TEST_DB=sqlite && python manage.py test        # Windows cmd
+$env:TEST_DB="sqlite"; python manage.py test        # PowerShell
+TEST_DB=sqlite python manage.py test                # Mac/Linux
+```
+
+## Hardening (Project Development 3)
+- **Access control:** every feedback view requires login; roles are checked inside the views (students create/edit, owners or admins delete); other users' records return 404.
+- **Safe actions:** edit and delete only change data on POST (GET shows the form or the delete confirmation; PUT/PATCH/DELETE return 405); every form has a CSRF token.
+- **Validation:** server-side rules in the form and the model, plus database constraints (unique title per student, allowed categories, no blank text).
+- **Integrity:** the "5 per 24 hours" check and the insert run in one `transaction.atomic()` block with a row lock; redirect-after-POST; `select_related` on list/detail pages; `on_delete=CASCADE` for the author (feedback is removed with the account).
+- **Errors:** custom `404.html`, `403.html`, `500.html` and CSRF-failure pages; no debug pages when `DEBUG=False`.
+- **Secrets:** `SECRET_KEY`, database credentials and `DEBUG` come from `.env` (ignored by git).
 
 ## Branches
-`main` (stable) <- `develop` (integration) <- `feature/feedback-submission`, `feature/feedback-browse`.
+`main` (stable) <- `develop` (integration) <- work branches: `feature/feedback-submission`, `feature/feedback-browse` (PD2); `fix/...`, `hardening/...`, `test/...` (PD3).
