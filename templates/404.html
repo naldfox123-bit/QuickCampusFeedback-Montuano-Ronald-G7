@@ -1,0 +1,8 @@
+{% extends 'base.html' %}
+{% block title %}Page not found{% endblock %}
+
+{% block content %}
+  <h2>404 &ndash; Page not found</h2>
+  <p>Sorry, we could not find what you were looking for. The link may be wrong, or the feedback entry may have been deleted or may not belong to you.</p>
+  <p><a href="{% url 'dashboard:home' %}">Back to the dashboard</a></p>
+{% endblock %}
