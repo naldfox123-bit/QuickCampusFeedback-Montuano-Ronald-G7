@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block title %}{% if object %}Edit feedback{% else %}Submit feedback{% endif %}{% endblock %}
+
+{% block content %}
+  <h2>{% if object %}Edit feedback{% else %}Submit feedback{% endif %}</h2>
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">{% if object %}Save changes{% else %}Submit{% endif %}</button>
+    <a href="{% url 'feedback:mine' %}">Cancel</a>
+  </form>
+{% endblock %}

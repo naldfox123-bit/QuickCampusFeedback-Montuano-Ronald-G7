@@ -9,8 +9,9 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR / '.env')  # secrets live in .env (never committed)
 
 SECRET_KEY = os.getenv('SECRET_KEY', 'django-insecure-dev-key-change-me')
-DEBUG = os.getenv('DEBUG', 'True') == 'True'
-ALLOWED_HOSTS = []
+# DEBUG is controlled from .env and is OFF unless explicitly set to True.
+DEBUG = os.getenv('DEBUG', 'False').strip().lower() in ('1', 'true', 'yes')
+ALLOWED_HOSTS = [h.strip() for h in os.getenv('ALLOWED_HOSTS', 'localhost,127.0.0.1').split(',') if h.strip()]
 
 INSTALLED_APPS = [
     'django.contrib.admin',
@@ -21,6 +22,7 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'accounts',
     'dashboard',
+    'feedback',
 ]
 
 MIDDLEWARE = [
@@ -52,7 +54,7 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'campusfeedback.wsgi.application'
 
-# PostgreSQL / Supabase (SQLite is not used)
+# PostgreSQL / Supabase
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.postgresql',
@@ -86,3 +88,15 @@ LOGIN_URL = 'accounts:login'
 LOGIN_REDIRECT_URL = 'dashboard:home'
 LOGOUT_REDIRECT_URL = 'accounts:login'
 ALLOWED_EMAIL_DOMAIN = os.getenv('ALLOWED_EMAIL_DOMAIN', 'cit.edu')
+
+# Optional: run the test suite on a throwaway in-memory SQLite database instead of the
+# Supabase server (set TEST_DB=sqlite in .env or the shell). The app itself always uses PostgreSQL.
+if os.getenv('TEST_DB', '').lower() == 'sqlite':
+    DATABASES = {'default': {'ENGINE': 'django.db.backends.sqlite3', 'NAME': ':memory:'}}
+
+# Hardening
+SESSION_COOKIE_HTTPONLY = True
+CSRF_COOKIE_HTTPONLY = True
+X_FRAME_OPTIONS = 'DENY'
+CSRF_FAILURE_VIEW = 'django.views.csrf.csrf_failure'  # renders templates/403_csrf.html
+SECURE_CONTENT_TYPE_NOSNIFF = True
