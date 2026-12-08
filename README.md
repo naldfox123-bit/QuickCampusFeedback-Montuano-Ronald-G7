@@ -52,3 +52,22 @@ TEST_DB=sqlite python manage.py test                # Mac/Linux
 
 ## Branches
 `main` (stable) <- `develop` (integration) <- work branches: `feature/feedback-submission`, `feature/feedback-browse` (PD2); `fix/...`, `hardening/...`, `test/...` (PD3).
+
+
+## Deployment
+**Live site:** https://quickcampusfeedback.onrender.com
+Hosted on Render (free plan, may take about a minute to wake up) with a Supabase PostgreSQL database.
+
+### Test accounts
+| Role | Username | Password |
+|---|---|---|
+| Administrator | testadmin | Campus-Admin-2026 |
+| Student | user2 | Campus-Test-2026 |
+
+### Deployment steps
+1. Create a Supabase project and copy the Session pooler connection details.
+2. Push the code to GitHub (`develop` to `main`).
+3. On Render, create a Web Service from the `main` branch.
+4. Build command `./build.sh`; start command `gunicorn campusfeedback.wsgi:application`.
+5. Set environment variables: `SECRET_KEY`, `DEBUG=False`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_HOST`, `DB_PORT`, `DB_SSLMODE`, `ALLOWED_EMAIL_DOMAIN`.
+6. Create the administrator with `python manage.py createsuperuser` against the same database.
