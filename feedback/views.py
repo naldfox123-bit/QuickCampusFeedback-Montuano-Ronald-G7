@@ -32,8 +32,8 @@ class FeedbackListView(LoginRequiredMixin, ListView):
         if category in Feedback.Category.values:
             qs = qs.filter(category=category)
         if self.request.GET.get('sort') == 'oldest':
-            return qs.order_by('created_at')
-        return qs.order_by('-created_at')
+            return qs.order_by('created_at', 'pk')
+        return qs.order_by('-created_at', '-pk')
 
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
@@ -65,7 +65,7 @@ class MyFeedbackListView(RoleRequiredMixin, ListView):
     paginate_by = 10
 
     def get_queryset(self):
-        return Feedback.objects.filter(user=self.request.user).order_by('-created_at')
+        return Feedback.objects.filter(user=self.request.user).order_by('-created_at', '-pk')
 
 
 class FeedbackFormMixin:
